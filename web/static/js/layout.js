@@ -22,16 +22,23 @@
   function idr(n) { return 'Rp ' + n.toLocaleString('id-ID'); }
   function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
   function oldPrice(p, off) { return Math.round(p / (1 - off / 100) / 100) * 100; }
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, function (char) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char];
+    });
+  }
 
   function cover(title) {
-    return '<img class="cover" src="assets/images/game-covers/' + slug(title) + '.jpg"' +
-      ' alt="Cover ' + title + '" width="320" height="180" loading="lazy">';
+    var safeTitle = escapeHTML(title);
+    return '<img class="cover" src="assets/images/game-covers/' + slug(String(title)) + '.jpg"' +
+      ' alt="Cover ' + safeTitle + '" width="320" height="180" loading="lazy">';
   }
 
   function game(g) {
+    var title = escapeHTML(g.t);
     return '<article class="game frame">' + cover(g.t) +
-      '<h3>' + g.t + '</h3>' +
-      (g.d ? '<p class="meta">' + g.d + '</p>' : '') +
+      '<h3>' + title + '</h3>' +
+      (g.d ? '<p class="meta">' + escapeHTML(g.d) + '</p>' : '') +
       '<div class="price-row">' +
         '<span class="badge">-' + g.off + '%</span>' +
         '<span class="price">' + idr(g.p) + '</span>' +

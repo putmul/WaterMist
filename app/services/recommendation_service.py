@@ -78,6 +78,12 @@ class RecommendationService:
         ranked["genres"] = list(genres or ())
         ranked["tags"] = list(tags or ())
         ranked["has_profile"] = bool(profile)
+        if ranked["has_profile"] and ranked["hidden_gem_mode"] != "personalized":
+            log.info(
+                "Hidden Gem tidak memiliki hasil personal; mode=%s diagnostik kandidat: %s",
+                ranked["hidden_gem_mode"],
+                ranked["hidden_gem_diagnostics"],
+            )
         return ranked
 
     def generate_for_user(self, user, limit=12):

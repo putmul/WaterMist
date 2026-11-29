@@ -118,7 +118,7 @@
       });
     }).then(function (data) {
       save(true);
-      window.localStorage.removeItem(KEY);
+      try { window.localStorage.removeItem(KEY); } catch (e) {}
       if (data.warning) $('done-title').textContent = data.warning;
       $('summary').innerHTML = ans.genre.concat(ans.mode, ans.activity).map(function (t) {
         var li = document.createElement('li'); li.textContent = t; return li.outerHTML;

@@ -18,11 +18,13 @@
     var b = e.target.closest('[data-toggle-password]');
     if (!b) return;
     var input = b.parentNode.querySelector('input');
+    var icon = b.querySelector('use');
+    if (!input || !icon) return;
     var show = input.type === 'password';
     input.type = show ? 'text' : 'password';
     b.setAttribute('aria-pressed', show);
     b.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
-    b.querySelector('use').setAttribute('href', show ? '#i-eye-off' : '#i-eye');
+    icon.setAttribute('href', show ? '#i-eye-off' : '#i-eye');
   });
 
   // Validasi tambahan; form tetap dikirim sebagai POST ke backend Flask.

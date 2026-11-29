@@ -1,27 +1,31 @@
 (function () {
   "use strict";
 
+  var THEME_KEY = "watermist-theme";
+  var root = document.documentElement;
   var topbar = document.getElementById("topbar");
   var scene = document.querySelector(".scene");
 
   function updateTopbar() {
     var scrollPosition = window.scrollY;
-    topbar.classList.toggle("show", scrollPosition > window.innerHeight * 0.35);
-    scene.classList.toggle("is-blurred", scrollPosition > window.innerHeight * 0.25);
+    if (topbar) topbar.classList.toggle("show", scrollPosition > window.innerHeight * 0.35);
+    if (scene) scene.classList.toggle("is-blurred", scrollPosition > window.innerHeight * 0.25);
   }
 
-  window.addEventListener("scroll", updateTopbar, { passive: true });
-  updateTopbar();
+  if (topbar || scene) {
+    window.addEventListener("scroll", updateTopbar, { passive: true });
+    updateTopbar();
+  }
 
   var themeToggles = document.querySelectorAll(".theme-toggle");
-  var savedTheme = localStorage.getItem("watermist-theme");
-
-  if (savedTheme === "dark") {
-    document.documentElement.setAttribute("data-theme", "dark");
+  try {
+    if (localStorage.getItem(THEME_KEY) === "dark") root.setAttribute("data-theme", "dark");
+  } catch (error) {
+    // Theme still works for this visit when storage is unavailable.
   }
 
   function updateThemeToggle() {
-    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    var isDark = root.getAttribute("data-theme") === "dark";
     themeToggles.forEach(function (toggle) {
       toggle.textContent = isDark ? "☀" : "☾";
       toggle.setAttribute("aria-label", isDark ? "Ganti ke light mode" : "Ganti ke dark mode");
@@ -31,17 +35,16 @@
 
   themeToggles.forEach(function (themeToggle) {
     themeToggle.addEventListener("click", function () {
-    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      var nextTheme = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      if (nextTheme === "dark") root.setAttribute("data-theme", "dark");
+      else root.removeAttribute("data-theme");
 
-    if (isDark) {
-      document.documentElement.removeAttribute("data-theme");
-      localStorage.setItem("watermist-theme", "light");
-    } else {
-      document.documentElement.setAttribute("data-theme", "dark");
-      localStorage.setItem("watermist-theme", "dark");
-    }
-
-    updateThemeToggle();
+      try {
+        localStorage.setItem(THEME_KEY, nextTheme);
+      } catch (error) {
+        // Keep the in-memory theme even when storage is unavailable.
+      }
+      updateThemeToggle();
     });
   });
 
@@ -55,6 +58,7 @@
   });
 
   var cards = document.querySelectorAll(".card");
+  if (!cards.length) return;
 
   if (!("IntersectionObserver" in window)) {
     cards.forEach(function (card) {
