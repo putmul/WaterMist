@@ -10,5 +10,5 @@ frontend_bp = Blueprint(
     "frontend",
     __name__,
     static_folder=str(_WEB_STATIC),
-    static_url_path="/web-static",
+    static_url_path="/static",
 )

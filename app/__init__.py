@@ -4,7 +4,7 @@ import logging
 from pathlib import Path
 
 from flask import Flask
-from jinja2 import ChoiceLoader, FileSystemLoader
+from jinja2 import FileSystemLoader
 
 from config import Config
 
@@ -12,18 +12,15 @@ from .extensions import db, migrate
 
 
 def create_app(config_object=None, start_scheduler=False):
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder=None)
     if isinstance(config_object, dict):
         app.config.from_object(Config)
         app.config.from_mapping(config_object)
     else:
         app.config.from_object(config_object or Config)
-    # Prefer the primary /web templates while retaining app/templates as a
-    # fallback for auth, profile, and prototype pages that are out of scope.
+    # The web frontend is the sole source of rendered templates.
     web_templates = Path(app.root_path).parent / "web" / "template"
-    app.jinja_loader = ChoiceLoader(
-        [FileSystemLoader(str(web_templates)), app.jinja_loader]
-    )
+    app.jinja_loader = FileSystemLoader(str(web_templates))
     logging.basicConfig(
         level=getattr(logging, app.config.get("LOG_LEVEL", "INFO"), logging.INFO),
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
